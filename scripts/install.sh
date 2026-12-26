@@ -67,7 +67,9 @@ for dir in "$SKILLS_DIR"/*/; do
   fi
   for target in $targets; do
     case "$target" in
-      opencode) dest_dir="${project:+$project/}.opencode/skills" ;;
+      # Global OpenCode lives in ~/.config/opencode; project installs use
+      # .opencode/skills (see docs/opencode.md).
+      opencode) dest_dir="${project:+$project/.opencode/skills}"; [[ -z "$project" ]] && dest_dir="$HOME/.config/opencode/skills" ;;
       claude)   dest_dir="${project:+$project/}.claude/skills" ;;
       agents)   dest_dir="${project:+$project/}.agents/skills" ;;
     esac
