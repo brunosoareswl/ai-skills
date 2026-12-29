@@ -9,17 +9,20 @@ OpenCode discovers `SKILL.md` files in these locations:
 | Project | `.opencode/skills/<skill>/SKILL.md` |
 | Project (compatibility) | `.claude/skills/`, `.agents/skills/` |
 
-So installing into `~/.claude/skills` (for Claude Code) already makes the
-skill visible to OpenCode — one install can serve both.
+So installing into `~/.agents/skills` (the default) already makes every
+skill visible to OpenCode and any other Agent Skills tool — one install serves all.
 
 ## Install
 
 ```sh
-# Global, via symlink (default) — edits in this repo take effect immediately
+# Global in ~/.agents/skills, via symlink (default) — edits in this repo take effect immediately
+./scripts/install.sh
+
+# Or install specifically into ~/.config/opencode/skills
 ./scripts/install.sh --opencode
 
-# Project-local
-./scripts/install.sh --opencode --project ../my-project
+# Project-local (in .agents/skills, or pass --opencode for .opencode/skills)
+./scripts/install.sh --project ../my-project
 ```
 
 Or point OpenCode at this repo directly with the `skills` array in

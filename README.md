@@ -23,6 +23,7 @@ keep in sync.
 | [conventional-commits](skills/conventional-commits/SKILL.md) | Write conventional commit messages from the staged diff. |
 | [diagnosing-bugs](skills/diagnosing-bugs/SKILL.md) | Diagnosis loop for hard bugs and performance regressions |
 | [domain-modeling](skills/domain-modeling/SKILL.md) | Build and sharpen a project's domain model |
+| [find-skills](skills/find-skills/SKILL.md) | Helps users discover and install agent skills. Use when the user asks to find or install a skill, or asks whether one exists for a task. |
 | [frontend-design](skills/frontend-design/SKILL.md) | Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one |
 | [grill-me](skills/grill-me/SKILL.md) | A relentless interview to sharpen a plan or design |
 | [grill-with-docs](skills/grill-with-docs/SKILL.md) | A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go |
@@ -60,8 +61,11 @@ Tool-specific frontmatter (imported verbatim, kept for user-invoked behaviour):
 git clone https://github.com/brunosoareswl/ai-skills.git
 cd ai-skills
 
-# Install all skills for OpenCode + Claude Code (global, via symlinks)
+# Install all skills into ~/.agents/skills (default: shared across OpenCode and other agents, via symlinks)
 ./scripts/install.sh
+
+# Install into ~/.agents/skills and ~/.claude/skills (for Claude Code too)
+./scripts/install.sh --agents --claude
 
 # Install only some skills, as real copies instead of symlinks
 ./scripts/install.sh --copy conventional-commits

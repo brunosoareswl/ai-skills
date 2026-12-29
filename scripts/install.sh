@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Install skills from skills/ into OpenCode / Claude Code / .agents folders.
+# Install skills from skills/ into .agents / Claude Code / OpenCode folders.
 #
 # Usage:
-#   ./scripts/install.sh [--opencode|--claude|--agents|--all] [--copy] [--project DIR] [skill ...]
+#   ./scripts/install.sh [--agents] [--claude] [--opencode] [--all] [--copy] [--project DIR] [skill ...]
 #
-# Defaults: --all, symlinks, global folders.
+# Defaults: --agents (~/.agents/skills), symlinks, global folder.
+# Target flags can be combined (e.g. --agents --claude).
 # LibreChat has no local skills folder — install from GitHub in the UI
 # (see docs/librechat.md).
 set -euo pipefail
@@ -12,17 +13,27 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILLS_DIR="$REPO_ROOT/skills"
 
-targets="opencode claude agents"
+declare -a targets=()
 mode="symlink"
 project=""
 declare -a wanted=()
 
+add_target() {
+  local t="$1" existing
+  if [[ ${#targets[@]} -gt 0 ]]; then
+    for existing in "${targets[@]}"; do
+      [[ "$existing" == "$t" ]] && return 0
+    done
+  fi
+  targets+=("$t")
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --opencode) targets="opencode"; shift ;;
-    --claude)   targets="claude";   shift ;;
-    --agents)   targets="agents";   shift ;;
-    --all)      targets="opencode claude agents"; shift ;;
+    --agents)   add_target "agents"; shift ;;
+    --claude)   add_target "claude"; shift ;;
+    --opencode) add_target "opencode"; shift ;;
+    --all)      add_target "agents"; add_target "claude"; add_target "opencode"; shift ;;
     --copy)     mode="copy"; shift ;;
     --project)  project="${2:?--project needs a directory}"; shift 2 ;;
     --project=*) project="${1#--project=}"; shift ;;
@@ -31,6 +42,10 @@ while [[ $# -gt 0 ]]; do
     *)          wanted+=("$1"); shift ;;
   esac
 done
+
+if [[ ${#targets[@]} -eq 0 ]]; then
+  targets=(agents)
+fi
 
 # Resolve a relative --project to an absolute path once, up front.
 if [[ -n "$project" && "$project" != /* ]]; then
@@ -65,7 +80,7 @@ for dir in "$SKILLS_DIR"/*/; do
     for w in "${wanted[@]}"; do [[ "$w" == "$skill" ]] && found=1; done
     [[ $found -eq 0 ]] && continue
   fi
-  for target in $targets; do
+  for target in "${targets[@]}"; do
     case "$target" in
       # Global OpenCode lives in ~/.config/opencode; project installs use
       # .opencode/skills (see docs/opencode.md).
